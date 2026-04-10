@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Guard | Support for Elderly India</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Persistent Top Header -->
+        <header class="main-header">
+            <div class="logo">
+                <i data-lucide="shield-check" class="logo-icon"></i>
+                <div>
+                    <h1>Deepfake Guard</h1>
+                    <span class="tagline">Surakshit Bharat, Sashakt Senior</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="langToggleBtn" class="btn-toggle-large secondary" onclick="toggleLanguage()">
+                    <i data-lucide="languages"></i>
+                    <span>English / मराठी</span>
+                </button>
+                <button id="elderModeBtn" class="btn-toggle-large">
+                    <i data-lucide="user-check"></i>
+                    <span>Purple Elder Mode: OFF</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Navigation Tabs -->
+        <nav class="feature-nav">
+            <button class="nav-btn active" onclick="showView('hero')">
+                <i data-lucide="home"></i> Home
+            </button>
+            <button class="nav-btn" onclick="startWizard()">
+                <i data-lucide="graduation-cap"></i> Teach Me (30s)
+            </button>
+            <button class="nav-btn" onclick="showView('scanner')">
+                <i data-lucide="scan-search"></i> WhatsApp Scanner
+            </button>
+        </nav>
+
+        <main class="content-viewport">
+            <!-- VIEW: Home / Hero -->
+            <section id="view-hero" class="view">
+                <div class="hero-card">
+                    <h2>Stop Scammers in 1 Tap</h2>
+                    <p>Recognize AI-generated images, videos, and voices before they trick you.</p>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <i data-lucide="award" style="color: gold;"></i>
+                            <span id="scoreDisplay">Points: 0</span>
+                        </div>
+                        <div class="stat-item">
+                            <i data-lucide="shield" style="color: var(--secondary);"></i>
+                            <span>Scam Defender Status</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-grid">
+                    <div class="card-action" onclick="startModule('image')">
+                        <div class="icon-box"><i data-lucide="image"></i></div>
+                        <h3>Spot Fake Images</h3>
+                        <p>Learn to see weird details in photos.</p>
+                        <span class="badge-difficulty">Easy</span>
+                    </div>
+                    <div class="card-action" onclick="startModule('voice')">
+                        <div class="icon-box"><i data-lucide="mic"></i></div>
+                        <h3>Hear AI Voices</h3>
+                        <p>Spot the robotic patterns in calls.</p>
+                        <span class="badge-difficulty">Medium</span>
+                    </div>
+                    <div class="card-action" onclick="startModule('video')">
+                        <div class="icon-box"><i data-lucide="video"></i></div>
+                        <h3>Deepfake Videos</h3>
+                        <p>Watch for non-blinking fake faces.</p>
+                        <span class="badge-difficulty">Advanced</span>
+                    </div>
+                </div>
+
+                <!-- Micro-Tip Container -->
+                <div id="scam-tip-box" class="micro-tip-card">
+                    <i data-lucide="lightbulb" style="color: #fbbf24;"></i>
+                    <p id="tip-text">Loading daily safety tip...</p>
+                </div>
+            </section>
+
+            <!-- VIEW: Scanner (AI Powered) -->
+            <section id="view-scanner" class="view hidden">
+                <div class="scanner-container">
+                    <h2><i data-lucide="whatsapp" style="color: #25D366;"></i> Instant WhatsApp Scanner</h2>
+                    <p>Received a suspicious image? Upload it here for our AI to check.</p>
+                    
+                    <div class="upload-zone" id="dropZone">
+                        <i data-lucide="upload-cloud" size="48"></i>
+                        <p>Click or Drop Photo Here</p>
+                        <input type="file" id="fileInput" hidden accept="image/*">
+                    </div>
+
+                    <div id="scannerResult" class="scanner-result-area hidden">
+                        <!-- AI Report Injected Here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Training Sandbox -->
+            <section id="view-sandbox" class="view hidden">
+                <div class="sandbox-header">
+                    <button class="btn-back" onclick="showView('hero')"><i data-lucide="chevron-left"></i> Back</button>
+                    <div class="header-center">
+                        <h2 id="moduleTitle">Training</h2>
+                        <div class="level-badge" id="levelBadge">Level 1</div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <!-- NEW: Level Tutorial Overlay -->
+                <div id="tutorialOverlay" class="tutorial-overlay hidden">
+                    <div class="tutorial-card">
+                        <div class="tutor-header">
+                            <i id="tutorIcon" data-lucide="graduation-cap"></i>
+                            <h3 id="tutorTitle">Level Tutorial</h3>
+                        </div>
+                        <p id="tutorText">Loading tutorial...</p>
+                        <button id="startQuizBtn" class="btn-action primary" onclick="startQuiz()">
+                            Start Quiz <i data-lucide="arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quizContent" class="training-layout">
+                    <!-- Left: Comparison Area -->
+                    <div class="comparison-container">
+                        <div id="mediaContainer" class="media-viewport">
+                            <!-- Image/Slider/Video goes here -->
+                        </div>
+                        
+                        <!-- Trust Meter (Large & Visual) -->
+                        <div id="trustMeter" class="trust-meter-box hidden">
+                            <div class="meter-viz">
+                                <div id="meterNeedle" class="needle"></div>
+                                <div class="meter-labels">
+                                    <span>FAKE</span>
+                                    <span>REAL</span>
+                                </div>
+                            </div>
+                            <div id="meterVerdict" class="verdict-tag">--</div>
+                            <p id="verdictReason" class="verdict-detail"></p>
+                            
+                            <button id="voiceExplainBtn" class="btn-voice">
+                                <i data-lucide="volume-2"></i> Explain this to me
+                            </button>
+                            
+                            <button id="nextScenarioBtn" class="btn-action primary hidden" style="margin-top: 1rem;" onclick="nextScenario()">
+                                Next Case <i data-lucide="chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Interaction Controls -->
+                    <div class="controls-panel">
+                        <div id="instructionCard" class="instruction-bubble">
+                            <p id="instructionText">Loading scenario...</p>
+                        </div>
+                        
+                        <div id="emotionChecker" class="emotion-checker hidden">
+                            <span class="checker-label">Emotion Scan:</span>
+                            <span id="emotionIcon">🙂</span>
+                            <span id="emotionStatus">Normal</span>
+                        </div>
+
+                        <div id="audioFingerprint" class="audio-viz hidden">
+                            <canvas id="audioCanvas"></canvas>
+                            <span class="viz-label">Voice Pattern Analysis</span>
+                        </div>
+
+                        <div class="action-row">
+                            <button class="btn-action check-real" onclick="submitGuess(true)">
+                                ✅ REAL
+                            </button>
+                            <button class="btn-action check-fake" onclick="submitGuess(false)">
+                                🚨 FAKE
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Notifications / Wizard Modals -->
+        <div id="wizardModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="wizard-step" id="wizardContent"></div>
+                <div class="wizard-footer">
+                    <button id="wizardPrev" class="btn-nav">Prev</button>
+                    <div id="wizardDots" class="step-dots"></div>
+                    <button id="wizardNext" class="btn-nav primary">Next</button>
+                </div>
+                <button class="modal-close" onclick="closeWizard()">&times;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpBuddy" class="help-buddy" onclick="triggerBuddyHelp()">
+        <div id="buddyPopup" class="buddy-bubble hidden">
+            <p id="buddyText">Need help?</p>
+        </div>
+        <div class="buddy-avatar">
+            <i data-lucide="shield-check"></i>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
